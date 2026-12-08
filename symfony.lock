@@ -304,6 +304,21 @@
             "ref": "0df5844274d871b37fc3816c57a768ffc60a43a5"
         }
     },
+<<<<<<< HEAD
+=======
+    "symfony/ux-image": {
+        "version": "3.8",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "3.6",
+            "ref": "b09c206ff0dcb000fec1cf6931aa18c2fc7a2057"
+        },
+        "files": [
+            "./config/packages/ux_image.yaml"
+        ]
+    },
+>>>>>>> 31d8515d1b68715fb0767c03e7540be82edc0b02
     "symfony/ux-turbo": {
         "version": "3.7",
         "recipe": {
