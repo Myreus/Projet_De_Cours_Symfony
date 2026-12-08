@@ -20,7 +20,7 @@ class UserService
         private readonly UploadFileService $upload
     ) {}
 
-    public function editProfile(User $user): void
+    public function editProfile(User $user, ?UploadedFile $file): void
     {
         $this->em->flush();
     }

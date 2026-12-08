@@ -26,11 +26,12 @@ class UserProfileController extends AbstractController
 
         $form->handleRequest($request);
 
-        if ($form->isSubmitted()) {
+        if ($form->isSubmitted() && $form->isValid()) {
+            $file = $form->get('icon')->getData();
 
-            $this->userService->editProfile($user);
+            $this->userService->editProfile($user, $file);
 
-            $this->addFlash('notice', 'Utilisateur mise à jour avec succés');
+            $this->addFlash('notice', 'Utilisateur mis à jour avec succés');
 
             return $this->redirectToRoute('user_profile_edit');
         }

@@ -2,12 +2,25 @@
 {% block title %}Profil{% endblock %}
 {% block body %}
 {{ form_start(form) }}
+{{ form_row(form.email) }}
 {{ form_label(form.firstname) }}
 <div>{{ form_widget(form.firstname) }}</div>
 {{ form_errors(form.firstname) }}
 {{ form_label(form.lastname) }}
 <div>{{ form_widget(form.lastname) }}</div>
 {{ form_errors(form.lastname) }}
+{{ form_row(form.icon) }}
+{% if form.vars.data.icon and form.vars.data.icon != 'profil.png' %}
+    <img
+        src="{{ asset('uploads/images/' ~ form.vars.data.icon) }}"
+        alt="Photo de profil"
+        width="120"
+        height="120"
+        style="object-fit: cover; border-radius: 50%;"
+    >
+{% else %}
+    <p>Aucune photo de profil enregistrée.</p>
+{% endif %}
 {{ form_rest(form) }}
 {{ form_end(form) }}
 <twig:Toast />

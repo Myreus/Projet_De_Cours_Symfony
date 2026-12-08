@@ -20,7 +20,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(
+        message:'Le champ email est obligatoire'
+    )]
+    #[Assert\Email(message: 'Veuillez saisir une adresse email valide.')]
+    #[Assert\Length(max: 180)]
     private ?string $email = null;
 
     /**
@@ -35,12 +39,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     #[Assert\NotBlank(
         message:'Le champ password est obligatoire'
-    )]
-    #[Assert\Length(
-        min: 6,
-        max: 50,
-        minMessage: 'Your password must be at least {{ limit }} characters long',
-        maxMessage: 'Your password cannot be longer than {{ limit }} characters',
     )]
     private ?string $password = null;
 
@@ -59,8 +57,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Assert\Length(
         min: 2,
         max: 50,
-        minMessage: 'Your first name must be at least {{ limit }} characters long',
-        maxMessage: 'Your first name cannot be longer than {{ limit }} characters',
+        minMessage: 'Your last name must be at least {{ limit }} characters long',
+        maxMessage: 'Your last name cannot be longer than {{ limit }} characters',
     )]
     private ?string $lastname = null;
 
@@ -176,5 +174,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->icon = $icon;
 
         return $this;
+    }
+
+    public function __toString(): string
+    {
+        return $this->firstname . " " . $this->lastname;
     }
 }

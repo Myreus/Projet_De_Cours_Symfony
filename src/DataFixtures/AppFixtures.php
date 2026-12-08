@@ -6,11 +6,21 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use App\Entity\Category;
 use App\Entity\Book;
+use App\Entity\User;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 use Faker;
 
 class AppFixtures extends Fixture
 {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher,
+        #[Autowire(env: 'TEST_USER_PASSWORD')]
+        private readonly string $testUserPassword
+    )
+    {}
+
     public function load(ObjectManager $manager): void
     {
         //Création d'un objet Faker
@@ -39,6 +49,17 @@ class AppFixtures extends Fixture
             
             $manager->persist($book);
         }
+
+        // création de l'utilisateur de test
+        $user = (new User())
+            ->setEmail('test@test.fr')
+            ->setFirstname('Testeur')
+            ->setLastname('Test');
+        $user->setPassword(
+            $this->passwordHasher->hashPassword($user, $this->testUserPassword)
+        );
+        $manager->persist($user);
+
         //envoyer et exécuter la requête insert
         $manager->flush();
     }

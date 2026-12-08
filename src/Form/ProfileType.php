@@ -6,6 +6,8 @@ use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -14,6 +16,10 @@ class ProfileType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
+            ->add('email', EmailType::class, [
+                'label' => 'Modifier votre email',
+                'required' => true
+            ])
             ->add('firstname', TextType::class, [
                 'label' => 'Modifier votre Prénom',
                 'required' => true
@@ -21,6 +27,11 @@ class ProfileType extends AbstractType
             ->add('lastname', TextType::class, [
                 'label' => 'Modifier votre Nom',
                 'required' => true
+            ])
+            ->add('icon', FileType::class, [
+                'label' => 'Modifier votre avatar',
+                'required' => false,
+                'mapped' => false
             ])
             ->add('edit', SubmitType::class, [
                 'label' => 'Editer'
