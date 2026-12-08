@@ -65,6 +65,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true, options:['default'=>'profil.png'])]
     private ?string $icon = null;
 
+    #[ORM\ManyToOne]
+    private ?ProfilIcon $profilIcon = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -179,5 +182,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __toString(): string
     {
         return $this->firstname . " " . $this->lastname;
+    }
+
+    public function getProfilIcon(): ?ProfilIcon
+    {
+        return $this->profilIcon;
+    }
+
+    public function setProfilIcon(?ProfilIcon $profilIcon): static
+    {
+        $this->profilIcon = $profilIcon;
+
+        return $this;
     }
 }

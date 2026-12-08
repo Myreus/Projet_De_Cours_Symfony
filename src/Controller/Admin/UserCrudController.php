@@ -4,11 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\FileField;
 use Symfony\Component\PasswordHasher\PasswordHasherInterface;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 
 class UserCrudController extends AbstractCrudController
@@ -26,8 +29,9 @@ class UserCrudController extends AbstractCrudController
             TextField::new('firstname'),
             TextField::new('lastname'),
             EmailField::new('email'),
-            TextField::new('password')->setFormType(PasswordType::class),
-            TextareaField::new('resume')
+            TextField::new('password')->setFormType(PasswordType::class)->onlyOnForms(),
+            ImageField::new('icon')->setBasePath('uploads/images')->setUploadDir('public/uploads/images'),
+            AssociationField::new('profilIcon')->renderAsEmbeddedForm(ProfilIconCrudController::class)
         ];
     }
 }
