@@ -6,9 +6,7 @@ use App\Entity\User;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IdField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\EmailField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -22,9 +20,15 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use App\Form\ChangePasswordType;
+use App\Service\UserService;
 
 class UserCrudController extends AbstractCrudController
 {
+
+    public function __construct(
+        private readonly UserService $userService
+    ) {}
+
     public static function getEntityFqcn(): string
     {
         return User::class;
@@ -38,7 +42,7 @@ class UserCrudController extends AbstractCrudController
             TextField::new('firstname', 'Prénom'),
             TextField::new('lastname', 'Nom'),
             EmailField::new('email', 'Addresse Email'),
-            TextField::new('password', 'Mot de passe')
+            TextField::new('plainPassword', 'Mot de passe')
                 ->setFormType(RepeatedType::class)
                 ->setFormTypeOptions(
                     [
@@ -79,9 +83,10 @@ class UserCrudController extends AbstractCrudController
             'changePassword',
             'Modifier le mot de passe',
             'fa fa-key'
-        );
+        )->linkToCrudAction('changePassword');
 
         return $actions
+            ->add(Crud::PAGE_INDEX, $changePassword)
             //Nom des boutons page liste
             ->update(Crud::PAGE_INDEX, Action::NEW, function (Action $action) {
                 return $action->setIcon('fa-solid fa-plus')->setLabel('Ajouter');
@@ -108,12 +113,11 @@ class UserCrudController extends AbstractCrudController
     public function configureCrud(Crud $crud): Crud
     {
         return $crud
-            ->setPageTitle('index', 'Liste Utilsiateur')
-            ->setPageTitle('edit', 'Modifier un Utilsiateur')
+            ->setPageTitle('index', 'Liste Utilisateur')
+            ->setPageTitle('edit', 'Modifier un Utilisateur')
             ->setPageTitle('new', 'Ajouter un Utilisateur')
         ;
     }
-
 
     #[AdminRoute(
         path: '/{id}/change-password',
@@ -130,10 +134,14 @@ class UserCrudController extends AbstractCrudController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            dd($form->get('plainPassword')->getData());
             // TODO : récupérer la valeur de plainPassword.
+            $plainPassword = $form->get('plainPassword')->getData();
             // Pour le moment, afficher seulement un flash indiquant
+            $this->userService->changePassword($user, $plainPassword);
             // que le formulaire est valide (aucune écriture en base).
+            $this->addFlash('success', 'Le mot de passe a été modifié');
+
+            return $this->redirectToRoute('admin_user_index');
         }
         // Réponse temporaire pour vérifier le routage.
         return $this->render('admin/user/change_password.html.twig', [
